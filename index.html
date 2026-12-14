@@ -90,6 +90,9 @@ main{max-width:760px;margin:0 auto;padding:0 14px}
     <div><label for="s_no">شماره فاکتور بعدی</label><input id="s_no" inputmode="numeric"></div>
     <div><label for="s_pay">تسویه پیش‌فرض</label><select id="s_pay"></select></div>
   </div>
+  <div class="g2"><div><label for="s_code">کد کالای بعدی</label><input id="s_code" inputmode="numeric"></div><div></div></div>
+  <label for="s_visc">لیست ویسکوزیته‌ها (هر خط یکی؛ خطی که با # شروع شود عنوان گروه است)</label><textarea id="s_visc" dir="ltr" style="min-height:160px"></textarea>
+  <label for="s_api">لیست سطح کیفی (همین روش)</label><textarea id="s_api" dir="ltr" style="min-height:160px"></textarea>
   <label for="s_cats">دسته‌بندی کالاها (هر خط یک دسته)</label><textarea id="s_cats" style="min-height:200px"></textarea>
   <button class="btn p w" id="saveSet" style="margin-top:12px">ذخیره تنظیمات</button>
 
@@ -210,11 +213,81 @@ const DEF_CATS=['روغن موتور بنزینی','روغن موتور دیزل
 const PAY=['نقدی','کارت به کارت','چک','نسیه / اعتباری','ترکیبی'];
 const ST={draft:['پیش‌نویس','#9a7b00'],sent:['ارسال شده','#1f6feb'],done:['تسویه شده','#00a862'],cancel:['لغو شده','#c0392b']};
 let S, storeOK=true;
-const blank=()=>({settings:{seller:'',visitor:'',phone:'',footer:'',nextNo:1001,cats:DEF_CATS.slice(),payDefault:'نقدی',lastBackup:0},customers:[],products:[],invoices:[]});
+const DEF_VISC=`# روغن موتور
+0W-20
+0W-30
+0W-40
+5W-20
+5W-30
+5W-40
+10W-30
+10W-40
+10W-60
+15W-40
+20W-50
+25W-50
+SAE 40
+SAE 50
+# گیربکس و دنده
+75W-80
+75W-90
+80W-90
+85W-90
+85W-140
+SAE 90
+SAE 140
+ATF
+# هیدرولیک و صنعتی
+ISO 32
+ISO 46
+ISO 68
+ISO 100
+ISO 150
+ISO 220
+ISO 320`;
+const DEF_API=`# بنزینی
+SJ
+SL
+SM
+SN
+SN PLUS
+SP
+# دیزلی
+CF
+CF-4
+CH-4
+CI-4
+CI-4 PLUS
+CK-4
+# دوگانه
+SL/CF
+SN/CF
+CH-4/SJ
+CI-4/SL
+# گیربکس
+GL-4
+GL-5
+GL-4/GL-5
+# موتورسیکلت
+JASO MA
+JASO MA2
+JASO MB
+# اروپایی
+ACEA A3/B4
+ACEA C3
+ACEA E7`;
+const blank=()=>({settings:{seller:'',visitor:'',phone:'',footer:'',nextNo:1001,nextCode:101,visc:DEF_VISC,api:DEF_API,cats:DEF_CATS.slice(),payDefault:'نقدی',lastBackup:0},customers:[],products:[],invoices:[]});
 function load(){
   try{const r=localStorage.getItem(K);S=r?JSON.parse(r):blank()}catch(e){S=blank();storeOK=false}
   const b=blank();S.settings=Object.assign(b.settings,S.settings||{});
   for(const k of ['customers','products','invoices'])if(!Array.isArray(S[k]))S[k]=[];
+  fixCodes();
+}
+function fixCodes(){
+  const mx=Math.max(100,...S.products.map(p=>num(p.code)).filter(n=>n>0&&n<1e7));
+  if(!(S.settings.nextCode>mx))S.settings.nextCode=mx+1;
+  let ch=false;for(const p of S.products)if(!String(p.code||'').trim()){p.code=String(S.settings.nextCode++);ch=true}
+  if(ch)try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(S));storeOK=true}catch(e){storeOK=false;toast('ذخیره روی گوشی انجام نشد! حتماً پشتیبان بگیرید')}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -235,7 +308,16 @@ function words(n){
   const out=[];let i=0;while(n>0&&i<sc.length){const g=n%1000;if(g)out.unshift(three(g)+(sc[i]?' '+sc[i]:''));n=Math.floor(n/1000);i++}
   return out.join(' و ');
 }
-const ptitle=p=>[p.brand,p.name,p.vol?faD(p.vol)+' لیتری':'',p.visc].filter(Boolean).join(' ');
+const pmain=p=>[p.brand,p.name].map(x=>String(x||'').trim()).filter(Boolean);
+const pdet=p=>[p.visc,p.api,p.vol?faD(p.vol)+' لیتری':'',p.code?'کد '+faD(p.code):''].map(x=>String(x||'').trim()).filter(Boolean);
+const ptitle=p=>[...pmain(p),...pdet(p)].join(' ');
+const parts=p=>({brand:p.brand||'',name:p.name||'',visc:p.visc||'',api:p.api||'',vol:p.vol||'',code:p.code||''});
+const bdi=a=>a.map(x=>`<bdi>${esc(x)}</bdi>`).join(' ');
+const lMain=l=>l.parts?pmain(l.parts):[l.title];
+const lDet=l=>l.parts?pdet(l.parts):[];
+const prodHTML=p=>`<h3>${bdi(pmain(p))}</h3>`;
+const opts=txt=>{let h='',g=false;for(const ln of String(txt||'').split('\n').map(x=>x.trim()).filter(Boolean)){if(ln[0]==='#'){if(g)h+='</optgroup>';h+=`<optgroup label="${esc(ln.slice(1).trim())}">`;g=true}else h+=`<option value="${esc(ln)}">${esc(ln)}</option>`}return h+(g?'</optgroup>':'')};
+const optList=txt=>String(txt||'').split('\n').map(x=>x.trim()).filter(x=>x&&x[0]!=='#');
 function calc(inv){
   let sub=0;
   for(const l of inv.items){const per=Math.max(1,+l.per||1);l.qty=(per>1?(+l.cartons||0)*per:0)+(+l.pieces||0);l.total=l.qty*(+l.price||0);sub+=l.total}
@@ -298,17 +380,19 @@ function form(title,fields,obj,onSave,extra){
     const v=obj[f.k]??'';const id='f_'+f.k;
     if(f.half==='start')return'';
     let inp;
-    if(f.t==='sel')inp=`<select id="${id}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    if(f.t==='pick'){const known=optList(f.src).includes(v);inp=`<select id="${id}" data-pick><option value="">— ندارد —</option>${opts(f.src)}<option value="__c">✎ سایر (نوشتن دستی)</option></select><input id="${id}_c" placeholder="بنویسید" style="margin-top:6px;${v&&!known?'':'display:none'}" value="${esc(v&&!known?v:'')}" dir="ltr">`;setTimeout(()=>{const se=$('#'+id);if(se)se.value=v?(known?v:'__c'):''},0)}
+    else if(f.t==='sel')inp=`<select id="${id}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
     else if(f.t==='area')inp=`<textarea id="${id}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
     else{const isN=f.t==='num'||f.t==='money';inp=`<input id="${id}" ${f.list?`list="${id}_l"`:''} inputmode="${isN?'numeric':f.t==='tel'?'tel':'text'}" placeholder="${esc(f.ph||'')}" value="${esc(f.t==='money'&&v!==''?fa(v):v)}">${f.list?`<datalist id="${id}_l">${f.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}`}
     return `<div style="${f.w?'display:inline-block;width:calc(50% - 5px);vertical-align:top;margin-inline-end:'+(f.w===1?'10px':'0'):''}"><label for="${id}">${f.l}</label>${inp}</div>`;
   }).join('');
+  $('#fmB').querySelectorAll('select[data-pick]').forEach(se=>se.addEventListener('change',()=>{const c=$('#'+se.id+'_c');c.style.display=se.value==='__c'?'block':'none';if(se.value==='__c')c.focus()}));
   $('#fmB').querySelectorAll('input[inputmode=numeric]').forEach(i=>i.addEventListener('blur',()=>{if(i.value.trim()!=='')i.value=fa(num(i.value))}));
   const A=$('#fmA');A.innerHTML='';
   (extra||[]).forEach(x=>{const b=document.createElement('button');b.className='btn '+(x.c||'');b.textContent=x.l;b.onclick=x.f;A.appendChild(b)});
   const s=document.createElement('button');s.className='btn p';s.textContent='ذخیره';A.appendChild(s);
-  s.onclick=()=>{const o={};for(const f of fields){const el=$('#f_'+f.k);if(!el)continue;o[f.k]=(f.t==='num'||f.t==='money')?num(el.value):el.value.trim()}
-    if(fields[0].req&&!o[fields[0].k]){toast(fields[0].l+' را وارد کنید');return}onSave(o)};
+  s.onclick=()=>{const o={};for(const f of fields){const el=$('#f_'+f.k);if(!el)continue;o[f.k]=(f.t==='num'||f.t==='money')?num(el.value):f.t==='pick'&&el.value==='__c'?$('#f_'+f.k+'_c').value.trim():el.value.trim()}
+    {const rq=fields.find(f=>f.req&&!o[f.k]);if(rq){toast(rq.l+' را وارد کنید');return}}onSave(o)};
   open('frm');setTimeout(()=>$('#fmB').querySelector('input,select')?.focus(),80);
 }
 
@@ -333,8 +417,7 @@ $('#custList').onclick=e=>{const b=e.target.closest('[data-id]');if(b)editCust(S
 
 /* ---------- products ---------- */
 let fCat='همه';
-const VISC=['0W-20','5W-30','5W-40','10W-30','10W-40','15W-40','20W-50','25W-50','SAE 40','SAE 50','75W-90','80W-90','85W-140','ISO 46','ISO 68'];
-const PF=()=>[{k:'name',l:'نام / مدل کالا',req:1,ph:'مثلاً سوپر'},{k:'brand',l:'برند',w:1,list:[...new Set(S.products.map(p=>p.brand).filter(Boolean))]},{k:'cat',l:'دسته',t:'sel',o:S.settings.cats,w:2},{k:'visc',l:'ویسکوزیته',w:1,list:VISC,ph:'20W-50'},{k:'api',l:'سطح کیفی (API)',w:2,ph:'SL / CI-4'},{k:'vol',l:'حجم (لیتر)',t:'num',w:1,ph:'4'},{k:'per',l:'تعداد در کارتن',t:'num',w:2,ph:'6'},{k:'price',l:'قیمت هر عدد (ریال)',t:'money'},{k:'code',l:'کد کالا',w:1},{k:'stock',l:'وضعیت',t:'sel',o:['موجود','ناموجود'],w:2}];
+const PF=()=>[{k:'cat',l:'دسته',t:'sel',o:S.settings.cats},{k:'brand',l:'برند (شرکت سازنده)',req:1,ph:'مثلاً Castrol یا بهران',list:[...new Set(S.products.map(p=>p.brand).filter(Boolean))]},{k:'name',l:'نام محصول / سری',ph:'مثلاً Magnatec یا سوپر پیشتاز'},{k:'visc',l:'ویسکوزیته',t:'pick',src:S.settings.visc,w:1},{k:'api',l:'سطح کیفی',t:'pick',src:S.settings.api,w:2},{k:'vol',l:'حجم (لیتر)',t:'num',w:1,ph:'4'},{k:'per',l:'تعداد در کارتن',t:'num',w:2,ph:'6'},{k:'price',l:'قیمت هر عدد (ریال)',t:'money'},{k:'code',l:'کد کالا (خودکار)',w:1},{k:'stock',l:'وضعیت',t:'sel',o:['موجود','ناموجود'],w:2}];
 function rProd(){
   const cats=['همه',...S.settings.cats.filter(c=>S.products.some(p=>p.cat===c))];
   if(!cats.includes(fCat))fCat='همه';
@@ -343,12 +426,13 @@ function rProd(){
   const L=S.products.filter(p=>(fCat==='همه'||p.cat===fCat)&&(!q||has(ptitle(p),q)||has(p.code,q)||has(p.api,q)));
   if(!L.length){$('#prodList').innerHTML=`<div class="empty">${S.products.length?'چیزی پیدا نشد.':'کالایی ثبت نشده. با «+ کالا» روغن‌ها را اضافه کنید،<br>یا از تنظیمات لیست کالای ویزیتور دیگر را دریافت کنید.'}</div>`;return}
   const groups=[...S.settings.cats,...new Set(L.map(p=>p.cat).filter(c=>!S.settings.cats.includes(c)))];
-  $('#prodList').innerHTML=groups.map(g=>{const ps=L.filter(p=>(p.cat||'')===g);if(!ps.length)return'';return`<div class="grp">${esc(g||'بدون دسته')}</div><div class="list">${ps.map(p=>`<button class="card" data-id="${esc(p.id)}"><div class="m"><h3>${esc(ptitle(p))}</h3><div class="mut">${esc([p.api,p.per>1?'کارتن '+fa(p.per)+' عددی':'',p.code?'کد '+faD(p.code):'',p.stock==='ناموجود'?'ناموجود':''].filter(Boolean).join(' · '))}</div></div><div class="r">${fa(p.price)}<div class="mut" style="font-weight:400">ریال</div></div></button>`).join('')}</div>`}).join('');
+  $('#prodList').innerHTML=groups.map(g=>{const ps=L.filter(p=>(p.cat||'')===g);if(!ps.length)return'';return`<div class="grp">${esc(g||'بدون دسته')}</div><div class="list">${ps.map(p=>`<button class="card" data-id="${esc(p.id)}"><div class="m">${prodHTML(p)}<div class="mut">${bdi([...pdet(p),p.per>1?'کارتن '+fa(p.per)+' عددی':'',p.stock==='ناموجود'?'ناموجود':''].filter(Boolean)).replace(/<\/bdi> <bdi>/g,'</bdi> · <bdi>')}</div></div><div class="r">${fa(p.price)}<div class="mut" style="font-weight:400">ریال</div></div></button>`).join('')}</div>`}).join('');
 }
 function editProd(p){
-  const isNew=!p;p=p||{cat:fCat!=='همه'?fCat:S.settings.cats[0],stock:'موجود'};
+  const isNew=!p;p=p||{cat:fCat!=='همه'?fCat:S.settings.cats[0],stock:'موجود',code:String(S.settings.nextCode)};
   form(isNew?'کالای جدید':'ویرایش کالا',PF(),p,o=>{
-    if(isNew){o.id=uid();S.products.push(o)}else Object.assign(p,o);
+    if(S.products.some(x=>x.id!==p.id&&o.code&&String(x.code)===String(o.code))){toast('این کد کالا قبلاً استفاده شده');return}
+    if(isNew){o.id=uid();S.products.push(o);if(num(o.code)>=S.settings.nextCode)S.settings.nextCode=num(o.code)+1}else Object.assign(p,o);
     save();close('frm');toast('ذخیره شد');render();
   },isNew?[]:[{l:'حذف',c:'d',f:async()=>{if(await ask('این کالا حذف شود؟',{ok:'حذف'})){S.products=S.products.filter(x=>x.id!==p.id);save();close('frm');render()}}}]);
 }
@@ -376,7 +460,7 @@ function rPick(){
     const cats=['همه',...S.settings.cats.filter(c=>S.products.some(p=>p.cat===c))];
     $('#pkC').innerHTML=cats.map(c=>`<button class="chip ${c===pkCat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
     const L=S.products.filter(p=>(pkCat==='همه'||p.cat===pkCat)&&(!q||has(ptitle(p),q)||has(p.code,q)));
-    $('#pkL').innerHTML=L.length?L.map(p=>{const l=E.items.find(x=>x.pid===p.id);return`<button class="card" data-id="${esc(p.id)}" ${p.stock==='ناموجود'?'style="opacity:.55"':''}><div class="m pk"><div><h3>${esc(ptitle(p))}</h3><div class="mut">${fa(p.price)} ریال${p.per>1?' · کارتن '+fa(p.per)+' عددی':''}${p.stock==='ناموجود'?' · ناموجود':''}</div></div>${l?`<span class="badge">${fa(l.qty)}</span>`:''}</div></button>`}).join(''):'<div class="empty">کالایی پیدا نشد.</div>';
+    $('#pkL').innerHTML=L.length?L.map(p=>{const l=E.items.find(x=>x.pid===p.id);return`<button class="card" data-id="${esc(p.id)}" ${p.stock==='ناموجود'?'style="opacity:.55"':''}><div class="m pk"><div>${prodHTML(p)}<div class="mut">${bdi(pdet(p).slice(0,2))} · ${fa(p.price)} ریال${p.per>1?' · کارتن '+fa(p.per)+' عددی':''}${p.stock==='ناموجود'?' · ناموجود':''}</div></div>${l?`<span class="badge">${fa(l.qty)}</span>`:''}</div></button>`}).join(''):'<div class="empty">کالایی پیدا نشد.</div>';
   }
 }
 $('#pkQ').oninput=rPick;
@@ -386,7 +470,7 @@ $('#pkL').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;
   if(pickMode==='cust'){setCust(b.dataset.id);close('pick');return}
   const p=S.products.find(x=>x.id===b.dataset.id);let l=E.items.find(x=>x.pid===p.id);const per=Math.max(1,+p.per||1);
   if(l){if(per>1)l.cartons=(+l.cartons||0)+1;else l.pieces=(+l.pieces||0)+1}
-  else E.items.push(l={pid:p.id,title:ptitle(p),per,cartons:per>1?1:0,pieces:per>1?0:1,price:+p.price||0});
+  else E.items.push(l={pid:p.id,title:ptitle(p),parts:parts(p),per,cartons:per>1?1:0,pieces:per>1?0:1,price:+p.price||0});
   calc(E);rPick();toast('«'+l.title+'» — '+qtyText(l));
 };
 
@@ -426,7 +510,7 @@ function rCustBox(){
 function rLines(){
   calc(E);
   $('#lines').innerHTML=E.items.length?E.items.map((l,i)=>{const per=+l.per||1;return`<div class="line" data-i="${i}">
-    <div class="lt"><b>${esc(l.title)}</b><button class="del" data-del="${i}" aria-label="حذف ردیف">×</button></div>
+    <div class="lt"><b>${bdi(lMain(l))}${lDet(l).length?`<div class="mut" style="font-weight:400">${bdi(lDet(l)).replace(/<\/bdi> <bdi>/g,'</bdi> · <bdi>')}</div>`:''}</b><button class="del" data-del="${i}" aria-label="حذف ردیف">×</button></div>
     <div class="lg">
       ${per>1?`<div><small>کارتن (${fa(per)} عددی)</small><div class="step"><button data-st="1">+</button><input class="cC" inputmode="numeric" value="${fa(l.cartons)}"><button data-st="-1">−</button></div></div>`:`<div><small>تعداد</small><div class="step"><button data-st="1">+</button><input class="cP1" inputmode="numeric" value="${fa(l.pieces)}"><button data-st="-1">−</button></div></div>`}
       <div><small>${per>1?'عدد اضافه':'‌'}</small>${per>1?`<input class="cP" inputmode="numeric" value="${l.pieces?fa(l.pieces):''}" placeholder="۰">`:''}</div>
@@ -488,6 +572,13 @@ async function drawInv(inv){
   const t=(s,X,Y,sz,w,col,al)=>{fnt(sz,w);x.fillStyle=col||'#16191a';x.textAlign=al||'right';x.fillText(String(s??''),X,Y)};
   const wrap=(s,max,sz,w)=>{fnt(sz,w);const out=[];for(const para of String(s||'').split('\n')){let line='';for(const wd of para.split(/\s+/)){const tl=line?line+' '+wd:wd;if(x.measureText(tl).width>max&&line){out.push(line);line=wd}else line=tl}out.push(line)}return out};
   const box=(X,Y,w,h,col,r=14)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);x.fill()};
+  const isFa=s=>/[\u0600-\u06FF]/.test(s);
+  const segLines=(arr,max,sz,w,dots)=>{fnt(sz,w);const gap=dots?x.measureText(' · ').width:x.measureText(' ').width;const items=[];
+    for(const a of arr){const wd=x.measureText(a).width;if(wd<=max)items.push({t:a,w:wd});else for(const pc of a.split(/\s+/))items.push({t:pc,w:x.measureText(pc).width,nb:1})}
+    const lines=[];let cur=[],cw2=0;for(const it of items){const add=(cur.length?gap:0)+it.w;if(cur.length&&cw2+add>max){lines.push(cur);cur=[];cw2=0}cur.push(it);cw2+=cur.length>1?add:it.w}if(cur.length)lines.push(cur);
+    lines.forEach(l=>{l.gap=gap;l.dots=dots});return lines};
+  const drawSeg=(ln,Xr,Y,sz,w,col)=>{fnt(sz,w);x.fillStyle=col;let X=Xr;ln.forEach((it,i)=>{if(i){if(ln.dots){x.direction='rtl';x.textAlign='right';x.fillStyle='#9aa6a0';x.fillText(' · ',X,Y);x.fillStyle=col}X-=ln.gap}
+      if(isFa(it.t)){x.direction='rtl';x.textAlign='right';x.fillText(it.t,X,Y)}else{x.direction='ltr';x.textAlign='left';x.fillText(it.t,X-it.w,Y)}X-=it.w});x.direction='rtl'};
   // header
   x.fillStyle=G;x.fillRect(0,0,W,180);
   t(S.settings.seller||'پیش‌فاکتور فروش',R,86,44,800,'#fff');
@@ -506,20 +597,21 @@ async function drawInv(inv){
   for(const l of al){t(l,R-20,yy,26,400,'#3d4542');yy+=40}
   y+=ch+28;
   // table
-  const cw={n:72,q:170,p:190,a:210};const dW=(R-P)-cw.n-cw.q-cw.p-cw.a;
+  const cw={n:64,q:150,p:175,a:200};const dW=(R-P)-cw.n-cw.q-cw.p-cw.a;
   const xN=R,xD=R-cw.n,xQ=xD-dW,xP=xQ-cw.q,xA=xP-cw.p;
   box(P,y,W-2*P,58,'#16191a',12);
   const hc=(s,cx)=>t(s,cx,y+38,24,600,'#fff','center');
   hc('ردیف',xN-cw.n/2);t('شرح کالا',xD-14,y+38,24,600,'#fff');hc('تعداد',xQ-cw.q/2);hc('فی (ریال)',xP-cw.p/2);hc('مبلغ (ریال)',xA-cw.a/2);
   y+=58;
   inv.items.forEach((l,i)=>{
-    const dl=wrap(l.title,dW-24,25,600);
+    const L1=segLines(lMain(l),dW-24,25,600),L2=segLines(lDet(l),dW-24,21,400,true);
     const per=+l.per||1;const ql=[fa(l.qty)+' عدد'];if(per>1&&+l.cartons)ql.push(fa(l.cartons)+' کارتن'+(+l.pieces?' + '+fa(l.pieces):''));
-    const h=Math.max(dl.length*36,ql.length*34)+30;
+    const h=Math.max(L1.length*36+L2.length*32,ql.length*34)+30;
     if(i%2)box(P,y,W-2*P,h,'#f5f7f6',0);
     const by=y+40;
     t(fa(i+1),xN-cw.n/2,by,24,400,'#555','center');
-    dl.forEach((s,k)=>t(s,xD-14,by+k*36,25,600));
+    L1.forEach((ln,k)=>drawSeg(ln,xD-14,by+k*36,25,600,'#16191a'));
+    L2.forEach((ln,k)=>drawSeg(ln,xD-14,by+L1.length*36+k*32-2,21,400,'#5d6763'));
     ql.forEach((s,k)=>t(s,xQ-cw.q/2,by+k*34,k?21:25,k?400:600,k?'#5d6763':'#16191a','center'));
     t(fa(l.price),xP-cw.p/2,by,24,400,'#16191a','center');
     t(fa(l.total),xA-cw.a/2,by,25,600,'#16191a','center');
@@ -575,11 +667,11 @@ $('#vwSt').onchange=async e=>{VI.status=e.target.value;VI.updated=Date.now();sav
 /* ---------- settings & backup ---------- */
 function rSet(){
   const s=S.settings;$('#s_seller').value=s.seller;$('#s_visitor').value=s.visitor;$('#s_phone').value=s.phone;$('#s_footer').value=s.footer;$('#s_no').value=faD(s.nextNo);
-  $('#s_pay').innerHTML=PAY.map(p=>`<option ${p===s.payDefault?'selected':''}>${esc(p)}</option>`).join('');$('#s_cats').value=s.cats.join('\n');
+  $('#s_pay').innerHTML=PAY.map(p=>`<option ${p===s.payDefault?'selected':''}>${esc(p)}</option>`).join('');$('#s_cats').value=s.cats.join('\n');$('#s_visc').value=s.visc;$('#s_api').value=s.api;$('#s_code').value=faD(s.nextCode);
   $('#storeInfo').textContent=`روی این گوشی: ${fa(S.invoices.length)} پیش‌فاکتور، ${fa(S.customers.length)} مشتری، ${fa(S.products.length)} کالا. آخرین پشتیبان: ${s.lastBackup?jd(s.lastBackup):'هرگز'}`;
 }
 $('#saveSet').onclick=()=>{const s=S.settings;s.seller=$('#s_seller').value.trim();s.visitor=$('#s_visitor').value.trim();s.phone=$('#s_phone').value.trim();s.footer=$('#s_footer').value.trim();s.nextNo=num($('#s_no').value)||s.nextNo;s.payDefault=$('#s_pay').value;
-  const cats=[...new Set($('#s_cats').value.split('\n').map(x=>x.trim()).filter(Boolean))];if(cats.length)s.cats=cats;save();render();toast('تنظیمات ذخیره شد')};
+  const cats=[...new Set($('#s_cats').value.split('\n').map(x=>x.trim()).filter(Boolean))];if(cats.length)s.cats=cats;s.visc=$('#s_visc').value.trim()||DEF_VISC;s.api=$('#s_api').value.trim()||DEF_API;s.nextCode=num($('#s_code').value)||s.nextCode;save();render();toast('تنظیمات ذخیره شد')};
 const dlJSON=(o,name)=>dl(new Blob([JSON.stringify(o)],{type:'application/json'}),name);
 $('#expAll').onclick=()=>{S.settings.lastBackup=Date.now();save();dlJSON({type:'full',app:K,at:Date.now(),data:S},'backup-'+jEn(Date.now())+'.json');rSet();toast('فایل پشتیبان در دانلودها ذخیره شد')};
 $('#expProd').onclick=()=>{if(!S.products.length)return toast('کالایی ثبت نشده');dlJSON({type:'products',app:K,at:Date.now(),cats:S.settings.cats,products:S.products},'kala-'+jEn(Date.now())+'.json');toast('لیست کالا ذخیره شد؛ فایلش را برای ویزیتور دیگر بفرستید')};
@@ -592,14 +684,14 @@ $('#fileIn').onchange=async e=>{
   if(impMode==='full'){
     if(o.type!=='full'||!o.data)return toast('این فایل پشتیبان کامل نیست');
     if(!await ask('همه اطلاعات فعلی این گوشی با فایل پشتیبان جایگزین شود؟',{ok:'جایگزین کن'}))return;
-    S=o.data;load2();save();render();toast('اطلاعات بازگردانی شد');
+    S=o.data;load2();fixCodes();save();render();toast('اطلاعات بازگردانی شد');
   }else{
     const ps=o.type==='products'?o.products:o.type==='full'?o.data?.products:null;
     if(!Array.isArray(ps))return toast('در این فایل لیست کالا پیدا نشد');
     if(!await ask(`${fa(ps.length)} کالا دریافت شود؟ کالاهای هم‌نام به‌روز می‌شوند و بقیه اضافه می‌شوند.`,{ok:'دریافت'}))return;
     let add=0,up=0;
     for(const p of ps){if(!p||!p.name)continue;const ex=S.products.find(x=>x.id===p.id)||S.products.find(x=>ptitle(x)===ptitle(p));if(ex){Object.assign(ex,p,{id:ex.id});up++}else{S.products.push(Object.assign({},p,{id:p.id||uid()}));add++}}
-    const cats=o.cats||o.data?.settings?.cats||[];for(const c of cats)if(!S.settings.cats.includes(c))S.settings.cats.push(c);
+    fixCodes();const cats=o.cats||o.data?.settings?.cats||[];for(const c of cats)if(!S.settings.cats.includes(c))S.settings.cats.push(c);
     save();render();toast(`${fa(add)} کالا اضافه و ${fa(up)} کالا به‌روز شد`);
   }
 };
@@ -607,7 +699,7 @@ function load2(){const b=blank();S.settings=Object.assign(b.settings,S.settings|
 $('#wipe').onclick=async()=>{if(!await ask('همه اطلاعات این گوشی پاک شود؟ اول پشتیبان بگیرید!',{ok:'پاک کن'}))return;const v=await ask('برای تأیید، کلمه «پاک» را بنویسید',{input:true});if(v&&v.trim()==='پاک'){S=blank();save();render();toast('همه چیز پاک شد')}};
 $('#sample').onclick=async()=>{
   if(!await ask('چند مشتری و کالای نمونه اضافه شود؟ بعداً می‌توانید حذفشان کنید.',{ok:'اضافه کن'}))return;
-  const P=[['سوپر نمونه','برند الف','روغن موتور بنزینی','20W-50','SL',4,6,2850000],['پرو نمونه','برند الف','روغن موتور بنزینی','10W-40','SN',4,6,4200000],['دیزل نمونه','برند ب','روغن موتور دیزلی','15W-40','CI-4',20,1,16500000],['گیربکس نمونه','برند ب','روغن گیربکس و دنده','80W-90','GL-4',1,12,1150000]].map(a=>({id:uid(),name:a[0],brand:a[1],cat:a[2],visc:a[3],api:a[4],vol:a[5],per:a[6],price:a[7],stock:'موجود',code:''}));
+  const P=[['سوپر نمونه','Sample Oil','روغن موتور بنزینی','20W-50','SL',4,6,2850000],['پرو نمونه','Sample Oil','روغن موتور بنزینی','10W-40','SN',4,6,4200000],['دیزل نمونه','Demo Lube','روغن موتور دیزلی','15W-40','CI-4',20,1,16500000],['گیربکس نمونه','Demo Lube','روغن گیربکس و دنده','80W-90','GL-4',1,12,1150000]].map(a=>({id:uid(),name:a[0],brand:a[1],cat:a[2],visc:a[3],api:a[4],vol:a[5],per:a[6],price:a[7],stock:'موجود',code:String(S.settings.nextCode++)}));
   const C=[{id:uid(),shop:'تعویض روغن نمونه',name:'آقای نمونه',phone:'09120000000',area:'مسیر شنبه',addr:'خیابان نمونه، پلاک ۱'},{id:uid(),shop:'لوازم یدکی نمونه',name:'آقای آزمایشی',phone:'09350000000',area:'مسیر یکشنبه'}];
   S.products.push(...P);S.customers.push(...C);save();render();toast('اطلاعات نمونه اضافه شد');
 };
