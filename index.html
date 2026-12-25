@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0c110f);--card:light-dark(#fff,#151c19);--ink:light-dark(#0b0b10,#e8eeea);--mut:light-dark(#5d6763,#97a39d);--line:light-dark(#e2e7e4,#26302c);--acc:#00a862;--accd:light-dark(#008a50,#2fd38d);--soft:light-dark(#e6f7ee,#10291d);--red:light-dark(#c0392b,#ff7466)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f4f2,#0c110f);--card:light-dark(#fff,#151c19);--ink:light-dark(#0b0b10,#e8eeea);--mut:light-dark(#5d6763,#97a39d);--line:light-dark(#e2e7e4,#26302c);--acc:#00a862;--accd:light-dark(#008a50,#2fd38d);--soft:light-dark(#e6f7ee,#10291d);--red:light-dark(#c0392b,#ff7466);--sh:light-dark(0 1px 2px rgb(10 30 20/.06),0 8px 22px rgb(10 30 20/.06),none);--deep:#00764a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
@@ -29,34 +29,39 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 <body>
 
 <style>
-header{background:var(--acc);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px}
-header h1{margin:0;font-size:24px;line-height:1.2;font-weight:800}
-header p{margin:2px 0 0;opacity:.9;font-size:14px}
+header{background:var(--acc);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 30px;border-radius:0 0 26px 26px;display:flex;align-items:center;gap:12px}
+header .ht{flex:1}
+header h1{margin:0;font-size:26px;line-height:1.2;font-weight:800}
+header p{margin:3px 0 0;opacity:.92;font-size:14px}
+#hLogo img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:14px;padding:4px;display:block}
 main{max-width:760px;margin:0 auto;padding:0 14px}
 .view{display:none}.view.on{display:block}
-.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:-6px 0 14px;position:relative}
-.stat{background:var(--card);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:-18px 0 14px;position:relative}
+.stat{background:var(--card);border-radius:18px;padding:12px 14px;border:1px solid var(--line);box-shadow:var(--sh)}
+.stat:first-child b{color:var(--accd)}
 .stat b{display:block;font-size:20px;font-weight:800;line-height:1.3}
 .stat small{color:var(--mut);font-size:13px}
 .bar{display:flex;gap:8px;margin:12px 0}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px;transition:background .15s}
 
 .chip.br{font-weight:600;min-height:42px;padding:6px 16px;border-width:2px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
 .list{display:grid;gap:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center;text-align:start;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:center;text-align:start;width:100%;box-shadow:var(--sh);transition:transform .12s}
+.card:active,.tile:active,.btn:active{transform:scale(.98)}
 .card .m{flex:1}
 .card h3{margin:0;font-size:16px;font-weight:600;line-height:1.4}
 .card .r{text-align:left;font-weight:800;white-space:nowrap}
-.pill{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;color:#fff}
-.grp{font-size:14px;color:var(--mut);margin:16px 4px 6px;font-weight:600}
+.pill{display:inline-block;font-size:12px;border-radius:99px;padding:2px 10px;color:#fff;margin-top:4px;font-weight:600}
+.grp{font-size:14px;color:var(--accd);margin:18px 4px 8px;font-weight:800}
 .empty{text-align:center;padding:40px 16px;color:var(--mut)}
 .warn{background:light-dark(#fff4d6,#2d2408);border:1px solid light-dark(#f0d27a,#5a4710);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
 </style>
 <header>
-  <h1 id="hT">پیش‌فاکتور</h1>
-  <p id="hS">ثبت سفارش ویزیتور</p>
+  <div id="hLogo"></div>
+  <div class="ht"><h1 id="hT">پیش‌فاکتور</h1>
+  <p id="hS">ثبت سفارش ویزیتور</p></div>
 </header>
 
 <main>
@@ -143,11 +148,23 @@ nav .plus svg{width:28px;height:28px}
 #pick{z-index:30}#frm{z-index:40}#vw{z-index:25}#brs{z-index:35}
 .av{border-radius:10px;object-fit:contain;background:#fff;display:inline-grid;place-items:center;color:#fff;font-weight:800;flex:none;border:1px solid var(--line);line-height:1;overflow:hidden}
 .chip.br{display:inline-flex;align-items:center;gap:6px;padding-inline-start:6px}
-.chip.br .av{border-radius:7px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center}
-.tile b{font-size:15px;line-height:1.3}.tile small{color:var(--mut);font-size:12px}
-.tile.all{border-style:dashed}
+.chip.br .av{border-radius:8px}
+.chip.br{min-height:46px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0;display:flex;flex-direction:column;cursor:pointer;text-align:center;overflow:hidden;aspect-ratio:3/4;box-shadow:var(--sh);transition:transform .12s;width:100%}
+.tile .ph{flex:2;background:#fff;display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;overflow:hidden}
+.tile .ph img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.tile .ph.tx{color:#fff;font-size:46px;font-weight:800;letter-spacing:1px}
+.tile .nm{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 10px;border-top:1px solid var(--line)}
+.tile .nm b{font-size:17px;line-height:1.3;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .nm small{color:var(--mut);font-size:13px}
+.tile .cnt{position:absolute;top:10px;left:10px;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:2px 10px;box-shadow:0 2px 6px rgb(0 0 0/.15)}
+.tile.all .ph{background:var(--soft);color:var(--accd)}
+.tile.all .ph svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.tile .acts2{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.tile .acts2 button{border:0;border-radius:10px;background:var(--soft);color:var(--accd);min-height:36px;min-width:38px;padding:0 10px;font-weight:600;cursor:pointer;font-size:13px}
+.tile .acts2 .rm{color:var(--red);background:transparent;border:1px solid var(--line)}
+.tile.mg{aspect-ratio:auto;cursor:default}.tile.mg .ph{height:130px;flex:none}
 .frow{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-bottom:6px;margin-bottom:4px}
 .frow>span{flex:none;font-size:12px;color:var(--mut);min-width:58px}
 .pi{display:flex;align-items:stretch;padding:0;overflow:hidden}
@@ -221,7 +238,7 @@ nav .plus svg{width:28px;height:28px}
 
 <div class="sheet" id="brs">
   <div class="sh-h"><button class="x" data-close="brs" aria-label="بستن">×</button><h2>برندها و لوگوها</h2></div>
-  <div class="sh-b"><div><p class="mut" style="margin:0 0 10px">برای هر برند یک عکس (لوگو) بگذارید تا موقع انتخاب کالا راحت‌تر پیدا شود. عکس مربعی با زمینه سفید بهترین نتیجه را می‌دهد.</p><div class="list" id="brsL"></div></div></div>
+  <div class="sh-b"><div><p class="mut" style="margin:0 0 10px">برای هر برند یک عکس (لوگو) بگذارید تا موقع انتخاب کالا راحت‌تر پیدا شود. عکس واضح با زمینه سفید بهترین نتیجه را می‌دهد. عکس‌هایی که قبلاً گذاشته‌اید را یک بار دوباره انتخاب کنید تا با کیفیت بالاتر ذخیره شوند.</p><div id="brsL"></div></div></div>
 </div>
 <div class="sheet" id="frm">
   <div class="sh-h"><button class="x" data-close="frm" aria-label="بستن">×</button><h2 id="fmT"></h2></div>
@@ -347,8 +364,9 @@ const lDet=l=>l.parts?pdet(l.parts):[];
 const prodHTML=p=>`<h3>${bdi(pmain(p))}</h3>`;
 const brColor=b=>{let h=0;for(const c of String(b))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 50% 40%)`};
 const brAv=(b,sz=36)=>{b=String(b||'').trim();const l=S.settings.brandLogos[b];return l&&l.startsWith('data:image/')?`<img class="av" src="${esc(l)}" alt="" style="width:${sz}px;height:${sz}px">`:`<span class="av" style="width:${sz}px;height:${sz}px;background:${brColor(b)};font-size:${Math.round(sz*.4)}px;border:0">${esc((b||'?').slice(0,2).toUpperCase())}</span>`};
+const brTile=(b,inner,extra='')=>{b=String(b||'').trim();const l=S.settings.brandLogos[b];const ph=l&&l.startsWith('data:image/')?`<div class="ph"><img src="${esc(l)}" alt=""></div>`:`<div class="ph tx" style="background:${brColor(b)}">${esc((b||'?').slice(0,2).toUpperCase())}</div>`;return ph+`<div class="nm"><b><bdi>${esc(b)}</bdi></b>${inner}</div>`+extra};
 function pickImage(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';document.body.appendChild(i);i.onchange=()=>{res(i.files[0]||null);i.remove()};i.click()})}
-async function shrink(file,max){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.max(1,Math.round(img.naturalWidth*sc)),h=Math.max(1,Math.round(img.naturalHeight*sc));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);let d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');return d}finally{URL.revokeObjectURL(url)}}
+async function shrink(file,max){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.max(1,Math.round(img.naturalWidth*sc)),h=Math.max(1,Math.round(img.naturalHeight*sc));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);let d=c.toDataURL('image/webp',.86);if(!d.startsWith('data:image/webp')){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,w,h);d=c.toDataURL('image/jpeg',.88)}return d}finally{URL.revokeObjectURL(url)}}
 async function chooseImg(max){const f=await pickImage();if(!f)return null;try{return await shrink(f,max)}catch(e){toast('این عکس قابل خواندن نیست');return null}}
 const opts=txt=>{let h='',g=false;for(const ln of String(txt||'').split('\n').map(x=>x.trim()).filter(Boolean)){if(ln[0]==='#'){if(g)h+='</optgroup>';h+=`<optgroup label="${esc(ln.slice(1).trim())}">`;g=true}else h+=`<option value="${esc(ln)}">${esc(ln)}</option>`}return h+(g?'</optgroup>':'')};
 const optList=txt=>String(txt||'').split('\n').map(x=>x.trim()).filter(x=>x&&x[0]!=='#');
@@ -383,6 +401,7 @@ document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.
 $('#navNew').onclick=()=>newInv();
 
 function render(){
+  {const l=S.settings.logo;$('#hLogo').innerHTML=l&&l.startsWith('data:image/')?`<img src="${esc(l)}" alt="">`:''}
   $('#hS').textContent=S.settings.seller?(S.settings.seller+(S.settings.visitor?' — '+S.settings.visitor:'')):'ثبت سفارش ویزیتور';
   if(cur==='inv')rInv();if(cur==='cust')rCust();if(cur==='prod')rProd();if(cur==='set')rSet();
 }
@@ -452,7 +471,7 @@ $('#custList').onclick=e=>{const b=e.target.closest('[data-id]');if(b)editCust(S
 /* ---------- products ---------- */
 let fCat='همه',fBr='همه';
 const brands=list=>[...new Set(list.map(p=>(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));
-const brChips=(list,cur)=>['همه',...brands(list)].map(b=>b==='همه'?`<button class="chip ${b===cur?'on':''}" data-b="همه">همه برندها</button>`:`<button class="chip br ${b===cur?'on':''}" data-b="${esc(b)}">${brAv(b,26)}<bdi>${esc(b)}</bdi></button>`).join('');
+const brChips=(list,cur)=>['همه',...brands(list)].map(b=>b==='همه'?`<button class="chip ${b===cur?'on':''}" data-b="همه">همه برندها</button>`:`<button class="chip br ${b===cur?'on':''}" data-b="${esc(b)}">${brAv(b,32)}<bdi>${esc(b)}</bdi></button>`).join('');
 const psort=(a,b)=>(a.brand||'').localeCompare(b.brand||'','fa')||(a.name||'').localeCompare(b.name||'','fa')||(a.visc||'').localeCompare(b.visc||'')||(+a.vol||0)-(+b.vol||0);
 const PF=()=>[{k:'cat',l:'دسته',t:'sel',o:S.settings.cats},{k:'brand',l:'برند (شرکت سازنده)',req:1,ph:'مثلاً Castrol یا بهران',list:[...new Set(S.products.map(p=>p.brand).filter(Boolean))]},{k:'name',l:'نام محصول / سری',ph:'مثلاً Magnatec یا سوپر پیشتاز'},{k:'visc',l:'ویسکوزیته',t:'pick',src:S.settings.visc,w:1},{k:'api',l:'سطح کیفی',t:'pick',src:S.settings.api,w:2},{k:'vol',l:'حجم (لیتر)',t:'dec',w:1,ph:'مثلاً ۴ یا ۳٫۵'},{k:'per',l:'تعداد در کارتن',t:'num',w:2,ph:'6'},{k:'price',l:'قیمت هر عدد (ریال)',t:'money'},{k:'code',l:'کد کالا (خودکار)',w:1},{k:'stock',l:'وضعیت',t:'sel',o:['موجود','ناموجود'],w:2}];
 function rProd(){
@@ -466,7 +485,7 @@ function rProd(){
   const L=inBr.filter(p=>(fCat==='همه'||p.cat===fCat)&&(!q||has(ptitle(p),q)||has(p.code,q)||has(p.api,q))).sort(psort);
   if(!L.length){$('#prodList').innerHTML=`<div class="empty">${S.products.length?'چیزی پیدا نشد.':'کالایی ثبت نشده. با «+ کالا» روغن‌ها را اضافه کنید،<br>یا از تنظیمات لیست کالای ویزیتور دیگر را دریافت کنید.'}</div>`;return}
   const groups=[...S.settings.cats,...new Set(L.map(p=>p.cat).filter(c=>!S.settings.cats.includes(c)))];
-  $('#prodList').innerHTML=groups.map(g=>{const ps=L.filter(p=>(p.cat||'')===g);if(!ps.length)return'';return`<div class="grp">${esc(g||'بدون دسته')}</div><div class="list">${ps.map(p=>`<button class="card" data-id="${esc(p.id)}">${brAv(p.brand,40)}<div class="m">${prodHTML(p)}<div class="mut">${bdi([...pdet(p),p.per>1?'کارتن '+fa(p.per)+' عددی':'',p.stock==='ناموجود'?'ناموجود':''].filter(Boolean)).replace(/<\/bdi> <bdi>/g,'</bdi> | <bdi>')}</div></div><div class="r">${fa(p.price)}<div class="mut" style="font-weight:400">ریال</div></div></button>`).join('')}</div>`}).join('');
+  $('#prodList').innerHTML=groups.map(g=>{const ps=L.filter(p=>(p.cat||'')===g);if(!ps.length)return'';return`<div class="grp">${esc(g||'بدون دسته')}</div><div class="list">${ps.map(p=>`<button class="card" data-id="${esc(p.id)}">${brAv(p.brand,48)}<div class="m">${prodHTML(p)}<div class="mut">${bdi([...pdet(p),p.per>1?'کارتن '+fa(p.per)+' عددی':'',p.stock==='ناموجود'?'ناموجود':''].filter(Boolean)).replace(/<\/bdi> <bdi>/g,'</bdi>&nbsp;| <bdi>')}</div></div><div class="r">${fa(p.price)}<div class="mut" style="font-weight:400">ریال</div></div></button>`).join('')}</div>`}).join('');
 }
 function editProd(p){
   const isNew=!p;p=p||{brand:fBr!=='همه'?fBr:'',cat:fCat!=='همه'?fCat:S.settings.cats[0],stock:'موجود',code:String(S.settings.nextCode)};
@@ -507,7 +526,7 @@ function rPick(){
   updPickFoot();
   if(pkBr===null&&!q){
     $('#pkB').innerHTML='';$('#pkC').innerHTML='<p class="mut" style="margin:4px 2px 10px">اول برند را انتخاب کنید:</p>';
-    $('#pkL').innerHTML=`<div class="tiles">${bl.map(b=>{const n=S.products.filter(p=>p.brand===b).length,k=E.items.filter(l=>S.products.find(p=>p.id===l.pid)?.brand===b).length;return`<button class="tile" data-tb="${esc(b)}">${brAv(b,60)}<b><bdi>${esc(b)}</bdi></b><small>${fa(n)} کالا${k?` | ${fa(k)} در فاکتور`:''}</small></button>`}).join('')}<button class="tile all" data-tb="همه"><span class="av" style="width:60px;height:60px;background:var(--soft);color:var(--accd);font-size:26px;border:0">☰</span><b>همه کالاها</b><small>${fa(S.products.length)} کالا</small></button></div>`;
+    $('#pkL').innerHTML=`<div class="tiles">${bl.map(b=>{const n=S.products.filter(p=>p.brand===b).length,k=E.items.filter(l=>S.products.find(p=>p.id===l.pid)?.brand===b).length;return`<button class="tile" data-tb="${esc(b)}">${brTile(b,`<small>${fa(n)} کالا</small>`,k?`<span class="cnt">${fa(k)} در فاکتور</span>`:'')}</button>`}).join('')}<button class="tile all" data-tb="همه"><div class="ph"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><div class="nm"><b>همه کالاها</b><small>${fa(S.products.length)} کالا</small></div></button></div>`;
     return;
   }
   const br=pkBr||'همه';
@@ -520,7 +539,7 @@ function rPick(){
   const viscs=[...new Set(inApi.map(p=>(p.visc||'').trim()).filter(Boolean))].sort((a,b)=>optList(S.settings.visc).indexOf(a)-optList(S.settings.visc).indexOf(b)||a.localeCompare(b));if(!viscs.includes(pkVisc))pkVisc='همه';
   $('#pkC').innerHTML=chipRow('نوع روغن',cats,pkCat,'data-c')+chipRow('سطح کیفی',apis,pkApi,'data-a')+chipRow('ویسکوزیته',viscs,pkVisc,'data-v');
   const L=inApi.filter(p=>(pkVisc==='همه'||(p.visc||'').trim()===pkVisc)&&(!q||has(ptitle(p),q)||has(p.code,q))).sort(psort);
-  $('#pkL').innerHTML=L.length?L.map(p=>{const l=E.items.find(x=>x.pid===p.id);const off=p.stock==='ناموجود';return`<div class="card pi ${l?'in':''}" ${off?'style="opacity:.55"':''}><button class="pa" data-id="${esc(p.id)}">${brAv(p.brand,40)}<div class="m"><h3>${bdi(pmain(p))}</h3><div class="mut">${bdi(pdet(p).slice(0,3)).replace(/<\/bdi> <bdi>/g,'</bdi> | <bdi>')}</div><div class="mut"><b style="color:var(--ink)">${fa(p.price)}</b> ریال${p.per>1?' | کارتن '+fa(p.per)+' عددی':''}${off?' | ناموجود':''}</div></div>${l?`<span class="badge">${fa(l.qty)}</span>`:''}</button>${l?`<button class="mn" data-mn="${esc(p.id)}" aria-label="کم کردن">−</button>`:''}</div>`}).join(''):'<div class="empty">کالایی پیدا نشد.</div>';
+  $('#pkL').innerHTML=L.length?L.map(p=>{const l=E.items.find(x=>x.pid===p.id);const off=p.stock==='ناموجود';return`<div class="card pi ${l?'in':''}" ${off?'style="opacity:.55"':''}><button class="pa" data-id="${esc(p.id)}">${brAv(p.brand,48)}<div class="m"><h3>${bdi(pmain(p))}</h3><div class="mut">${bdi(pdet(p).slice(0,3)).replace(/<\/bdi> <bdi>/g,'</bdi>&nbsp;| <bdi>')}</div><div class="mut"><b style="color:var(--ink)">${fa(p.price)}</b> ریال${p.per>1?' | کارتن '+fa(p.per)+' عددی':''}${off?' | ناموجود':''}</div></div>${l?`<span class="badge">${fa(l.qty)}</span>`:''}</button>${l?`<button class="mn" data-mn="${esc(p.id)}" aria-label="کم کردن">−</button>`:''}</div>`}).join(''):'<div class="empty">کالایی پیدا نشد.</div>';
 }
 function updPickFoot(){if(pickMode!=='prod'||!E)return;calc(E);$('#pkF button').textContent=E.items.length?`تمام | ${fa(E.items.length)} قلم | ${fa(E.total)} ریال`:'تمام'}
 $('#pkQ').oninput=rPick;
@@ -542,12 +561,12 @@ $('#pkL').onclick=e=>{
 function allBrands(){return [...new Set([...brands(S.products),...Object.keys(S.settings.brandLogos)])].sort((a,b)=>a.localeCompare(b,'fa'))}
 function rBrs(){
   const L=allBrands();
-  $('#brsL').innerHTML=L.length?L.map(b=>{const n=S.products.filter(p=>p.brand===b).length;const has=!!S.settings.brandLogos[b];return`<div class="brow">${brAv(b,52)}<div class="m"><b><bdi>${esc(b)}</bdi></b><div class="mut">${fa(n)} کالا</div></div><div class="row"><button class="btn" data-up="${esc(b)}">${has?'تغییر عکس':'+ عکس'}</button>${has?`<button class="btn d" data-rm="${esc(b)}" aria-label="حذف عکس">×</button>`:''}<button class="btn" data-rn="${esc(b)}" aria-label="تغییر نام">✎</button></div></div>`}).join(''):'<div class="empty">هنوز برندی ثبت نشده. اول در «کالاها» کالا اضافه کنید.</div>';
+  $('#brsL').innerHTML=L.length?`<div class="tiles">${L.map(b=>{const n=S.products.filter(p=>p.brand===b).length;const h=!!S.settings.brandLogos[b];return`<div class="tile mg">${brTile(b,`<small>${fa(n)} کالا</small><div class="acts2"><button data-up="${esc(b)}">${h?'عکس':'+ عکس'}</button><button data-rn="${esc(b)}" aria-label="تغییر نام">✎</button>${h?`<button class="rm" data-rm="${esc(b)}" aria-label="حذف عکس">×</button>`:''}</div>`)}</div>`}).join('')}</div>`:'<div class="empty">هنوز برندی ثبت نشده. اول در «کالاها» کالا اضافه کنید.</div>';
 }
 $('#brMgr').onclick=()=>{rBrs();open('brs')};
 $('#brsL').onclick=async e=>{
   const up=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]'),rn=e.target.closest('[data-rn]');
-  if(up){const d=await chooseImg(160);if(d){S.settings.brandLogos[up.dataset.up]=d;save();rBrs();render();toast('عکس برند ذخیره شد')}}
+  if(up){const d=await chooseImg(400);if(d){S.settings.brandLogos[up.dataset.up]=d;save();rBrs();render();toast('عکس برند ذخیره شد')}}
   if(rm){if(await ask('عکس این برند حذف شود؟',{ok:'حذف'})){delete S.settings.brandLogos[rm.dataset.rm];save();rBrs();render()}}
   if(rn){const old=rn.dataset.rn;const v=await ask('نام جدید برند:',{input:true,val:old,ok:'ذخیره'});const nv=(v||'').trim();if(!nv||nv===old)return;
     S.products.forEach(p=>{if(p.brand===old)p.brand=nv});
@@ -591,7 +610,7 @@ function rCustBox(){
 function rLines(){
   calc(E);
   $('#lines').innerHTML=E.items.length?E.items.map((l,i)=>{const per=+l.per||1;return`<div class="line" data-i="${i}">
-    <div class="lt"><b>${bdi(lMain(l))}${lDet(l).length?`<div class="mut" style="font-weight:400">${bdi(lDet(l)).replace(/<\/bdi> <bdi>/g,'</bdi> | <bdi>')}</div>`:''}</b><button class="del" data-del="${i}" aria-label="حذف ردیف">×</button></div>
+    <div class="lt"><b>${bdi(lMain(l))}${lDet(l).length?`<div class="mut" style="font-weight:400">${bdi(lDet(l)).replace(/<\/bdi> <bdi>/g,'</bdi>&nbsp;| <bdi>')}</div>`:''}</b><button class="del" data-del="${i}" aria-label="حذف ردیف">×</button></div>
     <div class="lg">
       ${per>1?`<div><small>کارتن (${fa(per)} عددی)</small><div class="step"><button data-st="1">+</button><input class="cC" inputmode="numeric" value="${fa(l.cartons)}"><button data-st="-1">−</button></div></div>`:`<div><small>تعداد</small><div class="step"><button data-st="1">+</button><input class="cP1" inputmode="numeric" value="${fa(l.pieces)}"><button data-st="-1">−</button></div></div>`}
       <div><small>${per>1?'عدد اضافه':'‌'}</small>${per>1?`<input class="cP" inputmode="numeric" value="${l.pieces?fa(l.pieces):''}" placeholder="۰">`:''}</div>
@@ -749,7 +768,7 @@ $('#vwSt').onchange=async e=>{VI.status=e.target.value;VI.updated=Date.now();sav
 
 /* ---------- settings & backup ---------- */
 function rLogo(){const l=S.settings.logo;$('#logoPrev').innerHTML=(l&&l.startsWith('data:image/')?`<img src="${esc(l)}" alt="لوگو"><button class="btn" id="logoUp">تغییر لوگو</button><button class="btn d" id="logoRm">حذف</button>`:`<button class="btn" id="logoUp">انتخاب عکس لوگو</button>`)}
-$('#logoPrev').onclick=async e=>{if(e.target.closest('#logoUp')){const d=await chooseImg(320);if(d){S.settings.logo=d;save();rLogo();toast('لوگو ذخیره شد')}}if(e.target.closest('#logoRm')){S.settings.logo='';save();rLogo()}};
+$('#logoPrev').onclick=async e=>{if(e.target.closest('#logoUp')){const d=await chooseImg(400);if(d){S.settings.logo=d;save();rLogo();toast('لوگو ذخیره شد')}}if(e.target.closest('#logoRm')){S.settings.logo='';save();rLogo()}};
 function rSet(){
   rLogo();const s=S.settings;$('#s_seller').value=s.seller;$('#s_visitor').value=s.visitor;$('#s_phone').value=s.phone;$('#s_footer').value=s.footer;$('#s_no').value=faD(s.nextNo);
   $('#s_pay').innerHTML=PAY.map(p=>`<option ${p===s.payDefault?'selected':''}>${esc(p)}</option>`).join('');$('#s_cats').value=s.cats.join('\n');$('#s_visc').value=s.visc;$('#s_api').value=s.api;$('#s_code').value=faD(s.nextCode);
